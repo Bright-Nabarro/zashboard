@@ -175,6 +175,8 @@ const en = {
   activeConnections: 'Active',
   closedConnections: 'Closed',
   logLevel: 'Log level',
+  subscriptionLogLevel: 'Subscription level',
+  displayLogLevel: 'Display level',
   logType: 'Log type',
 
   // Connections, proxies, and rules pages

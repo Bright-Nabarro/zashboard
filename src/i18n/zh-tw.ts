@@ -176,6 +176,8 @@ const zhTW: LANG_MESSAGE = {
   activeConnections: '活躍',
   closedConnections: '已關閉',
   logLevel: '日誌等級',
+  subscriptionLogLevel: '訂閱等級',
+  displayLogLevel: '顯示等級',
   logType: '日誌類型',
 
   // Connections, proxies, and rules pages

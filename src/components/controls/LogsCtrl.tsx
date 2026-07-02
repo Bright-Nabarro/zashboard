@@ -3,13 +3,15 @@ import { useCtrlsBar } from '@/composables/useCtrlsBar'
 import { LOG_LEVEL } from '@/constant'
 import { useTooltip } from '@/helper/tooltip'
 import {
+  getLogCategory,
   initLogs,
   isPaused,
+  logCategoryFilter,
+  logDisplayLevel,
   logFilter,
   logFilterEnabled,
   logFilterRegex,
   logLevel,
-  logTypeFilter,
   logs,
 } from '@/store/logs'
 import { logRetentionLimit, logSearchHistory } from '@/store/settings'
@@ -63,45 +65,34 @@ export default defineComponent({
       return [LOG_LEVEL.Debug, LOG_LEVEL.Info, LOG_LEVEL.Warning, LOG_LEVEL.Error, LOG_LEVEL.Silent]
     })
 
+    const displayLogLevels = computed(() => {
+      if (isSingBoxCore.value) {
+        return [
+          LOG_LEVEL.Trace,
+          LOG_LEVEL.Debug,
+          LOG_LEVEL.Info,
+          LOG_LEVEL.Warning,
+          LOG_LEVEL.Error,
+          LOG_LEVEL.Fatal,
+          LOG_LEVEL.Panic,
+        ]
+      }
+
+      return [LOG_LEVEL.Debug, LOG_LEVEL.Info, LOG_LEVEL.Warning, LOG_LEVEL.Error]
+    })
+
     const logFilterOptions = computed(() => {
       const types: string[] = []
-      const levels: string[] = []
 
-      if (isSingBoxCore.value) {
-        for (const log of logs.value) {
-          const startIndex = log.payload.startsWith('[') ? log.payload.indexOf(']') + 2 : 0
-          const endIndex = log.payload.indexOf(':', startIndex)
-          const type = log.payload.slice(startIndex, endIndex + 1)
+      for (const log of logs.value) {
+        const type = getLogCategory(log.payload, isSingBoxCore.value)
 
-          if (!types.includes(type)) {
-            types.push(type)
-          }
-
-          if (!levels.includes(log.type)) {
-            levels.push(log.type)
-          }
-        }
-      } else {
-        for (const log of logs.value) {
-          const index = log.payload.indexOf(' ')
-          const type = index === -1 ? log.payload : log.payload.slice(0, index)
-
-          if (!types.includes(type)) {
-            types.push(type)
-          }
-
-          if (!levels.includes(log.type)) {
-            levels.push(log.type)
-          }
+        if (type && !types.includes(type)) {
+          types.push(type)
         }
       }
 
       return {
-        levels: levels.sort((a, b) => {
-          const aIdx = logLevels.value.indexOf(a as LOG_LEVEL)
-          const bIdx = logLevels.value.indexOf(b as LOG_LEVEL)
-          return aIdx - bIdx
-        }),
         types: types.sort(),
       }
     })
@@ -135,16 +126,18 @@ export default defineComponent({
     return () => {
       const levelSelect = (
         <select
-          class={['join-item select select-sm min-w-30']}
+          class={['join-item select select-sm min-w-36']}
           v-model={logLevel.value}
           onChange={initLogs}
+          title={t('subscriptionLogLevel')}
+          aria-label={t('subscriptionLogLevel')}
         >
           {logLevels.value.map((opt) => (
             <option
               key={opt}
               value={opt}
             >
-              {opt}
+              {`${t('subscriptionLogLevel')}: ${opt}`}
             </option>
           ))}
         </select>
@@ -153,7 +146,7 @@ export default defineComponent({
         <TextInput
           v-model={logFilter.value}
           beforeClose={true}
-          class="flex-1"
+          class={['flex-1', isLargeCtrlsBar.value ? 'min-w-80' : 'w-full']}
           placeholder={`${t('search')} | Regex`}
           clearable={true}
           menus={logSearchHistory.value}
@@ -162,35 +155,47 @@ export default defineComponent({
         />
       )
 
+      const displayLevelSelect = (
+        <select
+          class={[
+            'join-item select select-sm',
+            isLargeCtrlsBar.value ? 'w-36' : 'w-28 max-w-44 flex-1',
+          ]}
+          v-model={logDisplayLevel.value}
+          title={t('displayLogLevel')}
+          aria-label={t('displayLogLevel')}
+        >
+          <option value="">{`${t('displayLogLevel')}: ${t('all')}`}</option>
+          {displayLogLevels.value.map((opt) => (
+            <option
+              key={opt}
+              value={opt}
+            >
+              {`${t('displayLogLevel')}: ${opt}`}
+            </option>
+          ))}
+        </select>
+      )
+
       const logTypeSelect = (
         <select
           class={[
             'join-item select select-sm',
-            isLargeCtrlsBar.value ? 'w-36' : 'w-24 max-w-40 flex-1',
+            isLargeCtrlsBar.value ? 'w-36' : 'w-28 max-w-44 flex-1',
           ]}
-          v-model={logTypeFilter.value}
+          v-model={logCategoryFilter.value}
+          title={t('logType')}
+          aria-label={t('logType')}
         >
-          <option value="">{t('all')}</option>
-          <optgroup label={t('logLevel')}>
-            {logFilterOptions.value.levels.map((opt) => (
-              <option
-                key={opt}
-                value={opt}
-              >
-                {opt}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label={t('logType')}>
-            {logFilterOptions.value.types.map((opt) => (
-              <option
-                key={opt}
-                value={opt}
-              >
-                {opt}
-              </option>
-            ))}
-          </optgroup>
+          <option value="">{`${t('logType')}: ${t('all')}`}</option>
+          {logFilterOptions.value.types.map((opt) => (
+            <option
+              key={opt}
+              value={opt}
+            >
+              {`${t('logType')}: ${opt}`}
+            </option>
+          ))}
         </select>
       )
 
@@ -297,16 +302,20 @@ export default defineComponent({
             <div class="join flex-1">{levelSelect}</div>
             {buttons}
           </div>
-          <div class="join">
-            {logTypeSelect}
+          <div class="flex flex-col gap-2">
+            <div class="join w-full">
+              {displayLevelSelect}
+              {logTypeSelect}
+            </div>
             {searchInput}
           </div>
         </div>
       ) : (
         <div class="flex items-center justify-between gap-2 p-2">
-          <div class="flex items-center gap-2">
+          <div class="flex min-w-0 flex-1 items-center gap-2">
             {levelSelect}
-            <div class="join w-96">
+            <div class="join max-w-5xl min-w-0 flex-1">
+              {displayLevelSelect}
               {logTypeSelect}
               {searchInput}
             </div>
