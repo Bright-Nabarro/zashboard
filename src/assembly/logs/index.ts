@@ -20,9 +20,9 @@ let cancel: (() => void) | undefined
 
 export const initLogs = () => {
   cancel?.()
-  logs.value = []
 
-  const accumulator = createLogsAccumulator(logs, () => isPaused.value)
+  const nextSeq = logs.value.reduce((maxSeq, log) => Math.max(maxSeq, log.seq), 0) + 1
+  const accumulator = createLogsAccumulator(logs, () => isPaused.value, nextSeq)
   const subscription = backend().subscribeLogs({ level: logLevel.value }, accumulator.push)
 
   cancel = () => {
