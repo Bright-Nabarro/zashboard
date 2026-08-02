@@ -73,6 +73,8 @@ const en = {
   endpointLabel: 'Endpoint',
   activeLabel: 'Active',
   availableLabel: 'Available',
+  dragOrClickToAdd: 'Drag or click to add',
+  addRow: 'Add row',
   sshConfiguration: 'SSH Configuration',
   terminalType: 'Terminal type',
   rememberSSHOptions: 'Remember SSH options',
@@ -142,6 +144,26 @@ const en = {
   usbipConfigurations: 'Configurations',
   usbipInterfaceN: 'Interface {n}',
 
+  // OpenVPN
+  openvpn: 'OpenVPN',
+  ovpnNoEndpoints: 'No OpenVPN endpoints',
+  ovpnAuthentication: 'Authentication',
+  ovpnServer: 'Server',
+  ovpnNetwork: 'Network',
+  ovpnCipher: 'Cipher',
+  ovpnIPv4: 'IPv4',
+  ovpnIPv6: 'IPv6',
+  ovpnDNS: 'DNS',
+  ovpnMTU: 'MTU',
+  ovpnConnected: 'Connected',
+  ovpnUsername: 'Username',
+  ovpnPassword: 'Password',
+  ovpnResponse: 'Response',
+  ovpnOpenAuthURL: 'Open auth URL',
+  ovpnSubmit: 'Submit',
+  ovpnCancel: 'Cancel',
+  ovpnVerifying: 'Verifying',
+
   // Shared labels and actions
   protocol: 'Protocol',
   host: 'Host',
@@ -169,6 +191,7 @@ const en = {
   updateGeoSuccess: 'Geo database updated successfully',
   chains: 'Chains',
   outbound: 'Outbound',
+  proxyGroup: 'Proxy group',
   sortBy: 'Sort by',
   rule: 'Rule',
   sourceIP: 'Source IP',
@@ -187,6 +210,11 @@ const en = {
   sourcePort: 'Source port',
   destination: 'Resolved address',
   destinationType: 'Resolved type',
+  geoip: 'GeoIP',
+  geoipCountryDatabaseURL: 'GeoIP country database URL',
+  geoipASNDatabaseURL: 'GeoIP ASN database URL',
+  geoipDatabaseURLTip:
+    'Used to resolve the GeoIP info (country / ASN) of connection IPs locally. The mmdb is loaded from this URL and cached in the browser. Leave empty to use the default.',
   inboundUser: 'Inbound user',
   outboundType: 'Outbound type',
   fromOutbound: 'From outbound',
@@ -413,6 +441,12 @@ const en = {
   uploadSettingsIconReflectListRemoved:
     'Custom icon data was too large and has been removed during upload. Please reduce it and try again.',
   syncSettingsSuccess: 'Settings synced successfully',
+  syncSettingsConfirm:
+    'The backend has stored settings that will override the following local settings:\n\n{keys}\n\nDo you want to apply them?',
+  importSettingsConfirm:
+    'The imported settings will override the following local settings:\n\n{keys}\n\nDo you want to apply them?',
+  dontAskAgainAlwaysApply: "Don't ask again, always apply",
+  confirmBeforeOverride: 'Confirm before overriding local settings',
   deleteUploadedSettingsSuccess: 'Uploaded settings deleted successfully',
   deleteUploadedSettingsConfirm:
     'Are you sure you want to delete the uploaded settings on the backend? This action cannot be undone.',
@@ -491,6 +525,7 @@ const en = {
   aggregateByDestination: 'By destination',
   aggregateByProcess: 'By process',
   aggregateByOutbound: 'By outbound',
+  aggregateByProxyGroup: 'By proxy group',
   totalTraffic: 'Total traffic',
   total: 'Total',
   clearConnectionHistory: 'Clear connection history',
