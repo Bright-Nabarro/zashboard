@@ -15,11 +15,7 @@
         </span>
         <a
           class="flex cursor-pointer items-center gap-2 text-lg font-semibold"
-          :href="
-            isSingBoxCore
-              ? 'https://github.com/sagernet/sing-box'
-              : MIHOMO_CHANNEL[mihomo?.[0] ?? MIHOMO.Meta].url
-          "
+          :href="coreBrand.url"
           target="_blank"
         >
           {{ $t('backend') }}
@@ -30,7 +26,7 @@
 
     <div
       class="settings-grid"
-      v-if="isVisibleActions || isVisibleBackendSwitch || isVisibleDnsQuery"
+      v-if="hasVisibleActions || isVisibleBackendSwitch || showDnsQuery"
     >
       <SettingItem
         :setting-key="k.backend"
@@ -39,87 +35,139 @@
         <BackendSwitch />
       </SettingItem>
 
-      <div
-        v-if="isVisibleActions && !isSingboxBackend"
-        class="relative"
-        :class="settingsEditMode && isSettingHidden(k.actions) ? 'opacity-40' : ''"
-      >
-        <SettingVisibilityToggle
-          :setting-key="k.actions"
-          class="absolute top-2 left-2 z-10"
-        />
-        <div class="grid grid-cols-1 gap-2 px-4 py-3 md:grid-cols-2">
-          <template v-if="!isSingBoxCore || displayAllFeatures">
-            <button
-              v-if="!activeBackend?.disableUpgradeCore"
-              class="btn btn-neutral btn-sm"
-              @click="showUpgradeCoreModal = true"
-            >
-              {{ $t('upgradeCore') }}
-            </button>
-            <button
-              class="btn btn-sm"
-              @click="handlerClickRestartCore"
-            >
-              <span
-                v-if="isCoreRestarting"
-                class="loading loading-spinner loading-md"
-              ></span>
-              {{ $t('restartCore') }}
-            </button>
-            <button
-              class="btn btn-sm"
-              @click="handlerClickReloadConfigs"
-            >
-              <span
-                v-if="isConfigReloading"
-                class="loading loading-spinner loading-md"
-              ></span>
-              {{ $t('reloadConfigs') }}
-            </button>
-            <button
-              v-if="!isSingBoxCore"
-              class="btn btn-sm"
-              @click="showUpdateConfigModal = true"
-            >
-              {{ $t('updateConfigs') }}
-            </button>
-            <button
-              class="btn btn-sm"
-              @click="handlerClickUpdateGeo"
-            >
-              <span
-                v-if="isGeoUpdating"
-                class="loading loading-spinner loading-md"
-              ></span>
-              {{ $t('updateGeoDatabase') }}
-            </button>
-          </template>
+      <template v-if="can('coreActions')">
+        <SettingItem
+          :setting-key="k.upgradeCore"
+          :when="can('coreUpgrade') && !activeBackend?.disableUpgradeCore"
+        >
+          <div class="setting-item-label">
+            {{ $t('upgradeCore') }}
+          </div>
+          <button
+            class="btn btn-neutral btn-sm"
+            @click="showUpgradeCoreModal = true"
+          >
+            <ArrowUpCircleIcon class="h-4 w-4" />
+          </button>
+        </SettingItem>
+        <SettingItem
+          :setting-key="k.restartCore"
+          :when="can('coreRestart')"
+        >
+          <div class="setting-item-label">
+            {{ $t('restartCore') }}
+          </div>
+          <button
+            class="btn btn-sm"
+            @click="handlerClickRestartCore"
+          >
+            <span
+              v-if="isCoreRestarting"
+              class="loading loading-spinner h-4 w-4"
+            ></span>
+            <ArrowPathRoundedSquareIcon
+              v-else
+              class="h-4 w-4"
+            />
+          </button>
+        </SettingItem>
+        <SettingItem
+          :setting-key="k.reloadConfigs"
+          :when="can('reloadConfigs')"
+        >
+          <div class="setting-item-label">
+            {{ $t('reloadConfigs') }}
+          </div>
+          <button
+            class="btn btn-sm"
+            @click="handlerClickReloadConfigs"
+          >
+            <span
+              v-if="isConfigReloading"
+              class="loading loading-spinner h-4 w-4"
+            ></span>
+            <ArrowPathIcon
+              v-else
+              class="h-4 w-4"
+            />
+          </button>
+        </SettingItem>
+        <SettingItem
+          :setting-key="k.updateConfigs"
+          :when="can('updateConfigs')"
+        >
+          <div class="setting-item-label">
+            {{ $t('updateConfigs') }}
+          </div>
+          <button
+            class="btn btn-sm"
+            @click="showUpdateConfigModal = true"
+          >
+            <PencilSquareIcon class="h-4 w-4" />
+          </button>
+        </SettingItem>
+        <SettingItem
+          :setting-key="k.updateGeoDatabase"
+          :when="can('updateGeoDatabase')"
+        >
+          <div class="setting-item-label">
+            {{ $t('updateGeoDatabase') }}
+          </div>
+          <button
+            class="btn btn-sm"
+            @click="handlerClickUpdateGeo"
+          >
+            <span
+              v-if="isGeoUpdating"
+              class="loading loading-spinner h-4 w-4"
+            ></span>
+            <ArrowDownTrayIcon
+              v-else
+              class="h-4 w-4"
+            />
+          </button>
+        </SettingItem>
+        <SettingItem :setting-key="k.flushDNSCache">
+          <div class="setting-item-label">
+            {{ $t('flushDNSCache') }}
+          </div>
           <button
             class="btn btn-sm"
             @click="handleFlushDNSCache"
           >
-            {{ $t('flushDNSCache') }}
+            <TrashIcon class="h-4 w-4" />
           </button>
+        </SettingItem>
+        <SettingItem :setting-key="k.flushFakeIP">
+          <div class="setting-item-label">
+            {{ $t('flushFakeIP') }}
+          </div>
           <button
             class="btn btn-sm"
             @click="handleFlushFakeIP"
           >
-            {{ $t('flushFakeIP') }}
+            <TrashIcon class="h-4 w-4" />
           </button>
+        </SettingItem>
+        <SettingItem
+          :setting-key="k.flushSmartWeights"
+          :when="hasSmartGroup"
+        >
+          <div class="setting-item-label">
+            {{ $t('flushSmartWeights') }}
+          </div>
           <button
-            v-if="hasSmartGroup"
             class="btn btn-sm"
             @click="handleFlushSmartWeights"
           >
-            {{ $t('flushSmartWeights') }}
+            <TrashIcon class="h-4 w-4" />
           </button>
-        </div>
-      </div>
+        </SettingItem>
+      </template>
 
       <SettingItem
         :setting-key="k.DNSQuery"
-        :when="!isSingboxBackend"
+        :when="can('dnsQuery')"
         class="py-3"
       >
         <div class="flex w-full flex-col">
@@ -132,54 +180,49 @@
     </div>
 
     <div
-      v-if="!isSingBoxCore && configs && hasVisibleSettings"
+      v-if="can('configPatch') && configs && hasVisibleSettings"
       class="grid"
     >
       <div class="settings-section-label">
         {{ $t('settings') }}
       </div>
       <div class="settings-grid">
-        <div
-          v-if="isVisiblePorts"
-          class="relative"
-          :class="settingsEditMode && isSettingHidden(k.ports) ? 'opacity-40' : ''"
+        <SettingItem
+          :setting-key="k.ports"
+          class="py-3"
         >
-          <SettingVisibilityToggle
-            :setting-key="k.ports"
-            class="absolute top-1 right-1 z-10"
-          />
-          <BackendPortsGrid />
-        </div>
-        <div
-          v-if="configs?.tun && canShowTunMode"
-          class="setting-item"
+          <div class="flex w-full flex-col">
+            <BackendPortsGrid />
+          </div>
+        </SettingItem>
+        <SettingItem
+          :setting-key="k.tunMode"
+          :when="!!configs?.tun && !activeBackend?.disableTunMode"
         >
-          <SettingVisibilityToggle :setting-key="k.tunMode" />
           <div class="setting-item-label">
             {{ $t('tunMode') }}
           </div>
           <input
             class="toggle"
             type="checkbox"
-            v-model="configs.tun.enable"
+            v-model="configs!.tun.enable"
             @change="hanlderTunModeChange"
           />
-        </div>
-        <div
-          v-if="configs && isVisibleAllowLan"
-          class="setting-item"
+        </SettingItem>
+        <SettingItem
+          :setting-key="k.allowLan"
+          :when="!!configs"
         >
-          <SettingVisibilityToggle :setting-key="k.allowLan" />
           <div class="setting-item-label">
             {{ $t('allowLan') }}
           </div>
           <input
             class="toggle"
             type="checkbox"
-            v-model="configs['allow-lan']"
+            v-model="configs!['allow-lan']"
             @change="handlerAllowLanChange"
           />
-        </div>
+        </SettingItem>
         <template v-if="!activeBackend?.disableUpgradeCore">
           <SettingItem :setting-key="k.checkCoreUpgrade">
             <div class="setting-item-label">
@@ -221,24 +264,30 @@ import {
   reloadConfigsAPI,
   updateGeoDataAPI,
 } from '@/assembly/config'
-import { isCoreUpdateAvailable, isSingBoxCore, mihomo, restartCoreAPI } from '@/assembly/version'
+import { coreBrand, isCoreUpdateAvailable, restartCoreAPI } from '@/assembly/version'
 import BackendVersion from '@/components/common/BackendVersion.vue'
 import BackendPortsGrid from '@/components/settings/backend/BackendPortsGrid.vue'
 import BackendSwitch from '@/components/settings/backend/BackendSwitch.vue'
 import DnsQuery from '@/components/settings/backend/DnsQuery.vue'
-import { isSingboxBackend } from '@/assembly/backend'
+import { can } from '@/assembly/backend'
 import SettingItem from '@/components/settings/SettingItem.vue'
-import SettingVisibilityToggle from '@/components/settings/SettingVisibilityToggle.vue'
-import { isSettingHidden, settingsEditMode, useIsSettingVisible } from '@/composables/settings'
+import { isSettingVisible, useIsSettingVisible } from '@/composables/settings'
 import { BACKEND_ITEM_KEYS } from '@/config/settingsItems'
-import { MIHOMO, MIHOMO_CHANNEL } from '@/constant'
 import { showNotification } from '@/helper/notification'
 import { fetchProxies, flushSmartGroupWeightsAPI } from '@/assembly/proxies'
 import { configs, fetchConfigs, updateConfigs } from '@/assembly/config'
 import { hasSmartGroup } from '@/assembly/proxies'
 import { fetchRules } from '@/assembly/rules'
-import { autoUpgradeCore, checkUpgradeCore, displayAllFeatures } from '@/store/settings'
+import { autoUpgradeCore, checkUpgradeCore } from '@/store/settings'
 import { activeBackend } from '@/store/setup'
+import {
+  ArrowDownTrayIcon,
+  ArrowPathIcon,
+  ArrowPathRoundedSquareIcon,
+  ArrowUpCircleIcon,
+  PencilSquareIcon,
+  TrashIcon,
+} from '@heroicons/vue/24/outline'
 import { computed, ref } from 'vue'
 import UpdateConfigModal from './UpdateConfigModal.vue'
 import UpgradeCoreModal from './UpgradeCoreModal.vue'
@@ -250,24 +299,47 @@ const isVisibleTunMode = useIsSettingVisible(k.tunMode)
 const isVisibleAllowLan = useIsSettingVisible(k.allowLan)
 const isVisibleCheckUpgrade = useIsSettingVisible(k.checkCoreUpgrade)
 const isVisibleAutoUpgrade = useIsSettingVisible(k.autoUpgradeCore)
-const isVisibleActions = useIsSettingVisible(k.actions)
 const isVisibleDnsQuery = useIsSettingVisible(k.DNSQuery)
 const canShowTunMode = computed(
   () => isVisibleTunMode.value && !activeBackend.value?.disableTunMode,
 )
 
+/** sing-box 内核下只保留 flush 类操作，除非用户开启了「显示全部功能」 */
+/** 当前后端/内核下实际可渲染的操作项 */
+const renderableActionKeys = computed(() => {
+  if (!can('coreActions')) return []
+
+  const keys: string[] = []
+
+  if (can('coreUpgrade') && !activeBackend.value?.disableUpgradeCore) keys.push(k.upgradeCore)
+  if (can('coreRestart')) keys.push(k.restartCore)
+  if (can('reloadConfigs')) keys.push(k.reloadConfigs)
+  if (can('updateConfigs')) keys.push(k.updateConfigs)
+  if (can('updateGeoDatabase')) keys.push(k.updateGeoDatabase)
+  if (can('dnsFlush')) keys.push(k.flushDNSCache)
+  if (can('fakeIPFlush')) keys.push(k.flushFakeIP)
+  if (hasSmartGroup.value) keys.push(k.flushSmartWeights)
+
+  return keys
+})
+
+const hasVisibleActions = computed(() => renderableActionKeys.value.some(isSettingVisible))
+
+// 派生的「有没有东西可显示」必须和条目自身的门控一致,否则会渲染出空容器。
+const showDnsQuery = computed(() => isVisibleDnsQuery.value && can('dnsQuery'))
+
 const hasVisibleItems = computed(() => {
   return (
     isVisibleBackendSwitch.value ||
     hasVisibleSettings.value ||
-    isVisibleActions.value ||
-    isVisibleDnsQuery.value
+    hasVisibleActions.value ||
+    showDnsQuery.value
   )
 })
 
 const hasVisibleSettings = computed(() => {
   return (
-    !isSingBoxCore.value &&
+    can('configPatch') &&
     !!configs.value &&
     (isVisiblePorts.value ||
       (configs.value.tun && canShowTunMode.value) ||

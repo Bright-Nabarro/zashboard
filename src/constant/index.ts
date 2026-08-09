@@ -52,6 +52,7 @@ export enum CONNECTIONS_TABLE_ACCESSOR_KEY {
   SniffHost = 'sniffHost',
   Destination = 'destination',
   DestinationType = 'destinationType',
+  GeoIP = 'geoip',
   RemoteAddress = 'remoteAddress',
   InboundUser = 'inboundUser',
   Protocol = 'protocol',
@@ -134,6 +135,7 @@ export enum SORT_DIRECTION {
 export enum CONNECTION_TAB_TYPE {
   ACTIVE = 'activeConnections',
   CLOSED = 'closedConnections',
+  ALL = 'allConnections',
 }
 
 export enum LOG_LEVEL {
@@ -144,7 +146,6 @@ export enum LOG_LEVEL {
   Error = 'error',
   Fatal = 'fatal',
   Panic = 'panic',
-  Silent = 'silent',
 }
 
 export enum ROUTE_NAME {
@@ -292,6 +293,14 @@ export enum IP_INFO_API {
   IPAPI = 'ipapi.is',
 }
 
+// GeoLite2 databases (country + ASN), loaded once from the CDN and cached in the
+// browser. Served through jsdelivr so the browser gets the CORS headers a
+// cross-origin fetch needs.
+export const GEOIP_COUNTRY_DATABASE_URL =
+  'https://testingcf.jsdelivr.net/gh/P3TERX/GeoLite.mmdb@download/GeoLite2-Country.mmdb'
+export const GEOIP_ASN_DATABASE_URL =
+  'https://testingcf.jsdelivr.net/gh/P3TERX/GeoLite.mmdb@download/GeoLite2-ASN.mmdb'
+
 export enum SETTINGS_MENU_KEY {
   general = 'generalSettings',
   backend = 'backendSettings',
@@ -305,6 +314,7 @@ export enum OVERVIEW_CARD {
   NetworkCard = 'NetworkCard',
   ProviderTrafficOverview = 'ProviderTrafficOverview',
   TopologyCharts = 'TopologyCharts',
+  EarthGlobeCard = 'EarthGlobeCard',
   ConnectionHistory = 'ConnectionHistory',
   RuleHitCountCard = 'RuleHitCountCard',
 }
