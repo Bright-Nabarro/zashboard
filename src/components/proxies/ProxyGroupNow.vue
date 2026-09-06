@@ -11,20 +11,20 @@
         :class="
           isNowAGroup && 'hover:bg-base-300 hover:-mx-1 hover:rounded-lg hover:px-1 hover:shadow'
         "
-        class="text-base-content text-xs font-medium md:text-sm"
+        class="text-base-content text-xs md:text-sm"
         @click="handlerClickNow"
       />
       <template v-if="finalOutbound && displayFinalOutbound">
         <ArrowRightCircleIcon class="text-base-content/40 h-3.5 w-3.5 shrink-0" />
         <ProxyName
           :name="finalOutbound"
-          class="text-base-content text-xs font-medium md:text-sm"
+          class="text-base-content text-xs md:text-sm"
         />
       </template>
     </template>
     <template v-else-if="proxyGroup.type.toLowerCase() === PROXY_TYPE.LoadBalance">
       <CheckCircleIcon class="text-base-content/40 h-3.5 w-3.5 shrink-0" />
-      <span class="text-base-content text-xs font-medium md:text-sm">
+      <span class="text-base-content text-xs md:text-sm">
         {{ $t('loadBalance') }}
       </span>
     </template>
@@ -32,9 +32,9 @@
 </template>
 
 <script setup lang="ts">
+import { openProxyGroupChain } from '@/composables/proxyGroupChain'
 import { PROXY_TYPE } from '@/constant'
 import { useTooltip } from '@/helper/tooltip'
-import { scrollToGroup } from '@/helper/utils'
 import { getNowProxyNodeName, proxyGroupList, proxyMap } from '@/assembly/proxies'
 import { displayFinalOutbound } from '@/store/settings'
 import { ArrowRightCircleIcon, CheckCircleIcon, LockClosedIcon } from '@heroicons/vue/24/outline'
@@ -81,7 +81,7 @@ const finalOutbound = computed(() => {
 const handlerClickNow = (e: Event) => {
   if (isNowAGroup.value) {
     e.stopPropagation()
-    scrollToGroup(proxyGroup.value.now)
+    openProxyGroupChain(props.name)
   }
 }
 </script>

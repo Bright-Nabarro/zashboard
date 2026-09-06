@@ -18,8 +18,9 @@ export interface LogsAccumulator {
 export const createLogsAccumulator = (
   logs: Ref<LogWithSeq[]>,
   isPaused: () => boolean,
+  initialSeq = 1,
 ): LogsAccumulator => {
-  let idx = 1
+  let idx = initialSeq
   let logsTemp: LogWithSeq[] = []
 
   const flush = throttle(() => {

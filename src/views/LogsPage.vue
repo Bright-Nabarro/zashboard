@@ -32,17 +32,21 @@
 </template>
 
 <script setup lang="ts">
+import { Core, core } from '@/assembly/backend'
 import DialogWrapper from '@/components/common/DialogWrapper.vue'
 import VirtualScroller from '@/components/common/VirtualScroller.vue'
 import LogsCtrl from '@/components/controls/LogsCtrl.tsx'
 import LogsCard from '@/components/logs/LogsCard.vue'
 import { toSearchRegex } from '@/helper/search'
 import {
+  getLogCategory,
   getLogConnectionID,
+  isLogLevelAtLeast,
+  logCategoryFilter,
+  logDisplayLevel,
   logFilter,
   logFilterEnabled,
   logFilterRegex,
-  logTypeFilter,
   logs,
 } from '@/store/logs'
 import type { LogWithSeq } from '@/types'
@@ -55,15 +59,19 @@ const renderLogs = computed(() => {
   let renderLogs = logs.value
   const searchRegex = toSearchRegex(logFilter.value)
 
-  if (logFilter.value || logTypeFilter.value) {
+  if (logFilter.value || logDisplayLevel.value || logCategoryFilter.value) {
     renderLogs = logs.value.filter((log) => {
       if (searchRegex && !searchRegex.testAny([log.payload, log.time, log.type])) {
         return false
       }
 
+      if (logDisplayLevel.value && !isLogLevelAtLeast(log.type, logDisplayLevel.value)) {
+        return false
+      }
+
       if (
-        logTypeFilter.value &&
-        !(log.payload.includes(logTypeFilter.value) || log.type === logTypeFilter.value)
+        logCategoryFilter.value &&
+        getLogCategory(log.payload, core.value === Core.Singbox) !== logCategoryFilter.value
       ) {
         return false
       }

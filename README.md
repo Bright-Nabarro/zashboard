@@ -1,3 +1,15 @@
+# Bright-Nabarro/zashboard fork
+
+This repository is a fork of [Zephyruso/zashboard](https://github.com/Zephyruso/zashboard).
+
+Fork changes:
+
+- Log display level filtering now uses natural threshold semantics (`debug < info < warning < error`), so selecting `info` keeps `info`, `warning`, and `error` visible.
+- The local display level filter is separated from log type filtering; log types are matched against the parsed category exactly instead of by searching the payload text.
+- Changing the subscribed log level no longer clears the logs already shown on the page. The clear button still clears logs manually.
+
+---
+
 # zashboard
 
 <p align="center">
