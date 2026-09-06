@@ -197,6 +197,8 @@ const zh: LANG_MESSAGE = {
   closedConnections: '已关闭',
   allConnections: '全部',
   logLevel: '日志等级',
+  subscriptionLogLevel: '订阅等级',
+  displayLogLevel: '显示等级',
   logType: '日志类型',
 
   // Connections, proxies, and rules pages

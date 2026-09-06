@@ -198,6 +198,8 @@ const ru: LANG_MESSAGE = {
   closedConnections: 'Закрытые',
   allConnections: 'Все',
   logLevel: 'Уровень журнала',
+  subscriptionLogLevel: 'Уровень подписки',
+  displayLogLevel: 'Уровень отображения',
   logType: 'Тип журнала',
 
   // Connections, proxies, and rules pages
